@@ -1,5 +1,7 @@
 import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
+import { sendData } from './api.js';
+import { isMessageOpen, showMessage } from './message.js';
 
 const MAX_HASHTAGS = 5;
 const MAX_HASHTAG_LENGTH = 20;
@@ -11,6 +13,9 @@ const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const uploadCancel = uploadForm.querySelector('.img-upload__cancel');
 const hashtagField = uploadForm.querySelector('.text__hashtags');
 const commentField = uploadForm.querySelector('.text__description');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
+
+let isSubmitting = false;
 
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -84,7 +89,7 @@ const onUploadCancelClick = (evt) => {
 };
 
 const onDocumentKeydown = (evt) => {
-  if (!(evt.key === 'Escape')) {
+  if (evt.key !== 'Escape' || isMessageOpen()) {
     return;
   }
 
@@ -97,9 +102,25 @@ const onDocumentKeydown = (evt) => {
   }
 };
 
-const onUploadFormSubmit = (evt) => {
-  if (!pristine.validate()) {
-    evt.preventDefault();
+const onUploadFormSubmit = async (evt) => {
+  evt.preventDefault();
+
+  if (isSubmitting || !pristine.validate()) {
+    return;
+  }
+
+  isSubmitting = true;
+  submitButton.disabled = true;
+
+  try {
+    await sendData(new FormData(uploadForm));
+    closeUploadForm();
+    showMessage('success');
+  } catch (error) {
+    showMessage('error');
+  } finally {
+    isSubmitting = false;
+    submitButton.disabled = false;
   }
 };
 
