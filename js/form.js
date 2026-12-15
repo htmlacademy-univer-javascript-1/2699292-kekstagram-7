@@ -2,6 +2,7 @@ import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
 import { sendData } from './api.js';
 import { isMessageOpen, showMessage } from './message.js';
+import { isEscapeKey } from './util.js';
 
 const MAX_HASHTAGS = 5;
 const MAX_HASHTAG_LENGTH = 20;
@@ -89,7 +90,7 @@ const onUploadCancelClick = (evt) => {
 };
 
 const onDocumentKeydown = (evt) => {
-  if (evt.key !== 'Escape' || isMessageOpen()) {
+  if (!isEscapeKey(evt) || isMessageOpen()) {
     return;
   }
 
