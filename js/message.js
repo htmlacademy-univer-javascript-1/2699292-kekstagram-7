@@ -1,3 +1,5 @@
+import { isEscapeKey } from './util.js';
+
 const MESSAGES = {
   success: {
     templateSelector: '#success',
@@ -22,7 +24,7 @@ const closeMessage = () => {
 };
 
 function onEscKeydown(evt) {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     evt.preventDefault();
     closeMessage();
   }

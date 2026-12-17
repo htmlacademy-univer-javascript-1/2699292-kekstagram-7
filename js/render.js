@@ -1,8 +1,9 @@
 import {openBigPicture} from './big-picture.js';
 
+const pictureContainer = document.querySelector('.pictures');
+
 const renderPictures = (photos) => {
   const pictureTemplate = document.querySelector('#picture').content;
-  const pictureContainer = document.querySelector('.pictures');
   const fragment = document.createDocumentFragment();
 
   for (let i = 0; i < photos.length; i++) {
@@ -29,4 +30,11 @@ const renderPictures = (photos) => {
   pictureContainer.appendChild(fragment);
 };
 
-export {renderPictures};
+const photosContainer = pictureContainer.getElementsByClassName('picture');
+const removePictures = () => {
+  if (photosContainer) {
+    [...photosContainer].forEach((photo) => photo.remove());
+  }
+};
+
+export {renderPictures, removePictures};

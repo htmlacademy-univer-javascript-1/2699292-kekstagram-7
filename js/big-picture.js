@@ -1,3 +1,5 @@
+import { isEscapeKey } from './util.js';
+
 const bigPicture = document.querySelector('.big-picture');
 const bigPictureImage = bigPicture.querySelector('.big-picture__img img');
 const likesElement = bigPicture.querySelector('.likes-count');
@@ -12,7 +14,7 @@ let currentComments = [];
 let shownCommentsCount = 0;
 
 const onEscKeydown = (evt) => {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     onCloseBigPictureClick();
   }
 };
