@@ -12,6 +12,7 @@ const MESSAGES = {
 };
 
 let activeMessage = null;
+let onMessageClose = null;
 
 const closeMessage = () => {
   if (!activeMessage) {
@@ -21,6 +22,12 @@ const closeMessage = () => {
   activeMessage.remove();
   activeMessage = null;
   document.removeEventListener('keydown', onEscKeydown);
+
+  if (onMessageClose) {
+    const callback = onMessageClose;
+    onMessageClose = null;
+    callback();
+  }
 };
 
 function onEscKeydown(evt) {
@@ -38,7 +45,7 @@ const onMessageClick = (evt) => {
   }
 };
 
-const showMessage = (type) => {
+const showMessage = (type, callback = null) => {
   closeMessage();
 
   const { templateSelector, buttonSelector } = MESSAGES[type];
@@ -50,6 +57,7 @@ const showMessage = (type) => {
 
   document.body.append(message);
   activeMessage = message;
+  onMessageClose = callback;
   document.addEventListener('keydown', onEscKeydown);
 };
 
