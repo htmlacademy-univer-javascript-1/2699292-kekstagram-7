@@ -15,8 +15,12 @@ const uploadCancel = uploadForm.querySelector('.img-upload__cancel');
 const hashtagField = uploadForm.querySelector('.text__hashtags');
 const commentField = uploadForm.querySelector('.text__description');
 const submitButton = uploadForm.querySelector('.img-upload__submit');
+const previewImage = uploadForm.querySelector('.img-upload__preview img');
+const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
+const defaultPreviewSrc = previewImage.getAttribute('src');
 
 let isSubmitting = false;
+let previewUrl = null;
 
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -67,6 +71,38 @@ pristine.addValidator(
   'Комментарий не должен превышать 140 символов'
 );
 
+const resetPreview = () => {
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  }
+
+  previewImage.src = defaultPreviewSrc;
+
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.backgroundImage = '';
+  });
+};
+
+const updatePreview = () => {
+  const [file] = uploadInput.files;
+
+  if (!file) {
+    return;
+  }
+
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+  }
+
+  previewUrl = URL.createObjectURL(file);
+  previewImage.src = previewUrl;
+
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.backgroundImage = `url("${previewUrl}")`;
+  });
+};
+
 const closeUploadForm = () => {
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
@@ -75,9 +111,11 @@ const closeUploadForm = () => {
   pristine.reset();
   resetScale();
   resetEffects();
+  resetPreview();
 };
 
 const onUploadInputChange = () => {
+  updatePreview();
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
   resetScale();
@@ -118,7 +156,10 @@ const onUploadFormSubmit = async (evt) => {
     closeUploadForm();
     showMessage('success');
   } catch (error) {
-    showMessage('error');
+    uploadOverlay.classList.add('hidden');
+    showMessage('error', () => {
+      uploadOverlay.classList.remove('hidden');
+    });
   } finally {
     isSubmitting = false;
     submitButton.disabled = false;
